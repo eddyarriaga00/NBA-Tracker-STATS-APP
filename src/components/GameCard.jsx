@@ -130,13 +130,14 @@ export function countdownText(start, now) {
   return h ? `in ${h}h${m ? ` ${m}m` : ''}` : `in ${m}m`;
 }
 
-function Countdown({ g }) {
+function Countdown({ g, plain = false }) {
   const now = useNow(20_000);
   const start = Date.parse(g.date);
   if (!start || g.timeValid === false || g.status.postponed) return null;
   if (new Date(start).toDateString() !== new Date(now).toDateString()) return null; // today only
   if (start - now < -30 * 60_000) return null; // long overdue: the status will update soon
   const soon = start - now <= 15 * 60_000;
+  if (plain) return <span className={`num block truncate ${soon ? 'font-semibold text-accent' : ''}`}>{countdownText(start, now)}</span>;
   return (
     <span
       className={`num shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
@@ -276,6 +277,98 @@ export default function GameCard({ g, index = 0, comments = 0, favorite = false 
         )}
         {footer && <div className="border-t border-sep px-3.5 py-2 text-[11.5px] text-label-2 md:px-4 md:py-2.5 md:text-[12px]">{footer}</div>}
       </Card>
+    </Link>
+  );
+}
+
+
+function TileRow({ t, big, score, live, dim, winner, hasBall, redZone, children }) {
+  return (
+    <div className="relative flex items-center gap-2">
+      <TeamLogo abbr={t.abbr} size={30} />
+      <div className="min-w-0 flex-1">
+        <div className="flex h-[23px] items-center gap-1.5">
+          {score && live ? (
+            <RollingNumber value={t.score} className="num font-display text-[23px] font-bold leading-none tracking-tight" />
+          ) : (
+            <span className={`num font-display leading-none tracking-tight ${score ? 'text-[23px] font-bold' : 'text-[18px] font-semibold'} ${dim ? 'text-label-3' : ''}`}>{big}</span>
+          )}
+          {winner && <span aria-label="Winner" className="h-0 w-0 border-y-[5px] border-r-[6px] border-y-transparent border-r-label" />}
+          {hasBall && <span title="Possession" className={`inline-block h-[8px] w-[12px] rounded-[50%] ${redZone ? 'bg-live' : 'bg-[#8b5a2b]'}`} />}
+        </div>
+        <div className={`mt-[2px] truncate text-[11.5px] leading-[14px] ${dim ? 'text-label-3' : 'text-label-2'}`}>{t.name}</div>
+      </div>
+      {/* Sits beside the score, which is always short, so the name below keeps the full width. */}
+      <div className="absolute right-0 top-0 flex max-w-[58%] flex-col items-end text-right text-[11px] leading-[13px] text-label-2">{children}</div>
+    </div>
+  );
+}
+
+/** The small score tile: two of them fit side by side on a phone. */
+export function GameTile({ g, comments = 0, favorite = false }) {
+  const { status, home, away, situation } = g;
+  const spoilers = useSpoilers();
+  const morph = useMorph(g.id);
+  const off = !!(status.postponed || status.noScore);
+  const hide = spoilers.hidden(g) && !off;
+  const live = status.state === 'in';
+  const pre = status.state === 'pre' || off;
+  const final = status.state === 'post' && !hide && !off;
+  const poss = live && !hide ? situation?.possession : null;
+  const row = (t) => ({
+    t,
+    live,
+    score: !pre && !hide && t.score != null,
+    big: pre ? t.record || '\u2013' : hide ? '\u2013' : t.score ?? '\u2013',
+    dim: final && !t.winner,
+    winner: final && t.winner,
+    hasBall: !!poss && poss === t.id,
+    redZone: situation?.redZone,
+  });
+  const down = live && !hide ? situation?.downDistance : null;
+  return (
+    <Link
+      to={`/${g.league}/game/${g.id}`}
+      onClick={() => { seedGame(g); setMorph(g.id); }}
+      style={{ viewTransitionName: morph ? MORPH_NAME : undefined }}
+      className={`relative block border-b border-r border-sep bg-card px-2.5 py-2.5 transition active:bg-fill md:px-3 ${
+        live ? 'shadow-[inset_0_0_0_1.5px_var(--live)]' : favorite ? 'shadow-[inset_0_0_0_1.5px_rgba(255,204,0,0.6)]' : ''
+      }`}
+    >
+      <div className="space-y-2">
+        <TileRow {...row(away)}>
+          <span className={`flex max-w-full items-center gap-1 whitespace-nowrap text-[12.5px] font-bold leading-[14px] ${live ? 'text-live' : final ? 'text-label' : 'text-label-2'}`}>
+            {live && <span className="live-dot h-[6px] w-[6px] shrink-0 rounded-full bg-live" />}
+            <span className="truncate">{status.postponed ? status.label || 'Postponed' : status.noScore ? 'No score' : status.label}</span>
+          </span>
+          {hide ? (
+            <button
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); spoilers.reveal(g); }}
+              className="mt-[2px] rounded-full bg-fill px-2 py-[1px] text-[11px] font-semibold text-accent active:scale-95"
+            >
+              Reveal
+            </button>
+          ) : down ? (
+            <span className={`block max-w-full truncate ${situation.redZone ? 'font-semibold text-live' : ''}`}>{down}</span>
+          ) : status.state === 'pre' && !off ? (
+            <Countdown g={g} plain />
+          ) : null}
+        </TileRow>
+        <TileRow {...row(home)}>
+          <span className="block max-w-[74px] truncate">{shortBroadcast(g.broadcast)}</span>
+          {(comments > 0 || favorite) && (
+            <span className="mt-[1px] flex items-center gap-1.5">
+              {favorite && <Icon.Star filled className="h-3 w-3 text-[#ffcc00]" />}
+              {comments > 0 && (
+                <span className="num flex items-center gap-[3px] font-semibold">
+                  <Icon.Chat className="h-3 w-3" />
+                  {comments}
+                </span>
+              )}
+            </span>
+          )}
+        </TileRow>
+      </div>
     </Link>
   );
 }

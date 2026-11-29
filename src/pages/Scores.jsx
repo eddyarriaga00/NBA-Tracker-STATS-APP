@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { currentSeason, fromKey, getNbaScoreboard, getNflScoreboard, seasonOptions, toKey } from '../api/espn';
 import { useCommentCounts } from '../components/Comments';
-import GameCard from '../components/GameCard';
+import GameCard, { GameTile } from '../components/GameCard';
+import { useSetting } from '../lib/settings';
 import MyTeamsToday from '../components/MyTeamsToday';
 import OnThisDay from '../components/OnThisDay';
 import TopPlayers from '../components/TopPlayers';
@@ -21,15 +22,43 @@ import { useData } from '../lib/useData';
 
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
+const VIEWS = [
+  { value: 'compact', label: 'Compact tiles', d: 'M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z' },
+  { value: 'full', label: 'Detailed cards', d: 'M3 3h14v6H3zM3 11h14v6H3z' },
+];
+
+function ViewToggle({ value, onChange }) {
+  return (
+    <div role="group" aria-label="Layout" className="flex shrink-0 rounded-[9px] bg-fill p-[2px]">
+      {VIEWS.map((v) => (
+        <button
+          key={v.value}
+          aria-label={v.label}
+          title={v.label}
+          aria-pressed={value === v.value}
+          onClick={() => onChange(v.value)}
+          className={`grid h-[28px] w-[30px] place-items-center rounded-[7px] transition ${value === v.value ? 'bg-card text-label shadow-sm' : 'text-label-2'}`}
+        >
+          <svg aria-hidden width="15" height="15" viewBox="0 0 20 20"><path d={v.d} fill="currentColor" fillRule="evenodd" /></svg>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function GameGrid({ games, loading, error, reload, emptyTitle, emptySub, byDay = false }) {
   const rooms = useMemo(() => (games ?? []).map((g) => `${g.league}:game:${g.id}`), [games]);
   const counts = useCommentCounts(rooms);
   const { isFav } = useFavorites();
   const [mode, setMode] = useGameSort();
+  const [view, setView] = useSetting('scoresView');
+  const compact = view !== 'full';
   const fav = (g) => isFav(g.league, g.home.id) || isFav(g.league, g.away.id);
 
   if (loading && !games)
-    return (
+    return compact ? (
+      <Skeleton className="h-[330px] !rounded-2xl" />
+    ) : (
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-[156px] !rounded-2xl" />)}
       </div>
@@ -41,17 +70,21 @@ function GameGrid({ games, loading, error, reload, emptyTitle, emptySub, byDay =
   let index = 0;
   return (
     <div>
-      {games.length > 1 && (
-        <div className="mb-3 flex items-center justify-end gap-2">
-          <span className="text-[12px] text-label-2">Sort</span>
+      <div className="mb-3 flex items-center gap-2">
+        <Link to={`/${games[0].league}/standings`} className="mr-auto flex items-center gap-0.5 pl-1 text-[14px] font-semibold text-accent active:opacity-60">
+          Standings
+          <Icon.ChevronRight className="h-4 w-4" />
+        </Link>
+        <ViewToggle value={compact ? 'compact' : 'full'} onChange={setView} />
+        {games.length > 1 && (
           <Segmented
-            className="w-52"
+            className="w-[168px] md:w-52"
             value={mode}
             onChange={setMode}
             options={Object.entries(SORTS).map(([value, s]) => ({ value, label: s.label }))}
           />
-        </div>
-      )}
+        )}
+      </div>
       {sections.map((sec) => (
         <section key={sec.key} className="mb-5 last:mb-0">
           {sec.title && sections.length > 1 && (
@@ -61,11 +94,22 @@ function GameGrid({ games, loading, error, reload, emptyTitle, emptySub, byDay =
               <span className="font-normal text-label-3">· {sec.games.length}</span>
             </h2>
           )}
-          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 md:gap-3 xl:grid-cols-3">
-            {sec.games.map((g) => (
-              <GameCard key={g.id} g={g} index={index++} favorite={fav(g)} comments={counts[`${g.league}:game:${g.id}`] ?? 0} />
-            ))}
-          </div>
+          {compact ? (
+            // One sheet of tiles sharing hairlines; the outer edge trims the last row's and column's lines.
+            <div className="rise overflow-hidden rounded-2xl bg-card">
+              <div className="-mb-px -mr-px grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+                {sec.games.map((g) => (
+                  <GameTile key={g.id} g={g} favorite={fav(g)} comments={counts[`${g.league}:game:${g.id}`] ?? 0} />
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 md:gap-3 xl:grid-cols-3">
+              {sec.games.map((g) => (
+                <GameCard key={g.id} g={g} index={index++} favorite={fav(g)} comments={counts[`${g.league}:game:${g.id}`] ?? 0} />
+              ))}
+            </div>
+          )}
         </section>
       ))}
     </div>
@@ -85,7 +129,7 @@ function DateStrip({ selected, onSelect }) {
       <button aria-label="Previous week" onClick={() => onSelect(addDays(selected, -7))} className="grid h-9 w-8 shrink-0 place-items-center rounded-full text-accent hover:bg-fill">
         <Icon.ChevronLeft className="h-5 w-5" />
       </button>
-      <div className="grid flex-1 grid-cols-7 gap-1">
+      <div className="grid flex-1 grid-cols-7 border-b border-sep">
         {days.map((d) => {
           const k = toKey(d);
           const sel = k === selKey;
@@ -93,14 +137,15 @@ function DateStrip({ selected, onSelect }) {
             <button
               key={k}
               onClick={() => onSelect(d)}
-              className={`flex flex-col items-center rounded-xl py-1 transition active:scale-95 md:py-1.5 ${
-                sel ? 'bg-accent text-white shadow-[0_4px_14px_rgba(0,122,255,0.35)]' : 'hover:bg-fill'
-              }`}
+              aria-current={sel ? 'date' : undefined}
+              className={`relative flex flex-col items-center pb-[7px] pt-0.5 transition active:scale-95 ${sel ? 'text-accent' : k === todayKey ? 'text-label' : 'text-label-2'}`}
             >
-              <span className={`text-[10px] font-semibold uppercase md:text-[11px] ${sel ? 'text-white/80' : 'text-label-2'}`}>
-                {d.toLocaleDateString([], { weekday: 'short' })}
+              <span className={`num whitespace-nowrap text-[10px] font-medium md:text-[11.5px] ${sel ? '' : 'text-label-3'}`}>
+                <span className="md:hidden">{d.getMonth() + 1}/{d.getDate()}</span>
+                <span className="max-md:hidden">{d.toLocaleDateString([], { month: 'short', day: 'numeric' })}</span>
               </span>
-              <span className={`num text-[15px] font-semibold md:text-[17px] ${!sel && k === todayKey ? 'text-accent' : ''}`}>{d.getDate()}</span>
+              <span className="text-[15.5px] font-bold leading-tight md:text-[17px]">{d.toLocaleDateString([], { weekday: 'short' })}</span>
+              <span aria-hidden className={`absolute bottom-0 h-[3px] w-6 rounded-full ${sel ? 'bg-accent' : ''}`} />
             </button>
           );
         })}
@@ -260,17 +305,18 @@ function NflScores() {
         <button aria-label="Previous week" disabled={idx <= 0} onClick={() => pick(chips[idx - 1])} className="grid h-9 w-8 shrink-0 place-items-center rounded-full text-accent hover:bg-fill disabled:opacity-30">
           <Icon.ChevronLeft className="h-5 w-5" />
         </button>
-        <div ref={strip} className="no-scrollbar relative flex flex-1 gap-1.5 overflow-x-auto py-1">
+        <div ref={strip} className="no-scrollbar relative flex flex-1 gap-1 overflow-x-auto border-b border-sep">
           {chips.map((c) => (
             <button
               key={c.key}
               data-active={c.key === curKey || undefined}
+              aria-current={c.key === curKey ? 'true' : undefined}
               onClick={() => pick(c)}
-              className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-semibold transition active:scale-95 md:px-3.5 md:py-1.5 md:text-[14px] ${
-                c.key === curKey ? 'bg-accent text-white shadow-[0_4px_14px_rgba(0,122,255,0.35)]' : 'bg-card text-label-2 hover:text-label'
-              }`}
+              className={`relative flex shrink-0 flex-col items-center px-2 pb-[7px] pt-0.5 transition active:scale-95 ${c.key === curKey ? 'text-accent' : 'text-label-2'}`}
             >
-              {c.label}
+              <span className={`num whitespace-nowrap text-[10px] font-medium md:text-[11.5px] ${c.key === curKey ? '' : 'text-label-3'}`}>{c.detail || '\u00a0'}</span>
+              <span className="whitespace-nowrap text-[15.5px] font-bold leading-tight md:text-[17px]">{c.label}</span>
+              <span aria-hidden className={`absolute bottom-0 h-[3px] w-6 rounded-full ${c.key === curKey ? 'bg-accent' : ''}`} />
             </button>
           ))}
           {!chips.length && <Skeleton className="h-8 w-full" />}
