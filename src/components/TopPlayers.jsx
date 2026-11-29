@@ -63,7 +63,7 @@ export default function TopPlayers({ lg, games, label }) {
   // Always the same element, so the scroll watcher keeps watching it once games arrive.
   if (!ids) return <section ref={ref} />;
   const total = games.length;
-  const lastName = (n = '') => n.split(' ').slice(1).join(' ') || n;
+  const rows = all ? list : list?.slice(0, 5);
   return (
     <section ref={ref} className="mt-6">
       <h2 className="mb-1.5 flex items-baseline gap-1.5 px-1 text-[11.5px] font-semibold uppercase tracking-wide text-label-2 md:text-[13px]">
@@ -75,11 +75,6 @@ export default function TopPlayers({ lg, games, label }) {
         ) : mine?.left > 0 && got > 0 ? (
           <span className="font-normal normal-case tracking-normal text-label-3">adding {mine.left} more {mine.left === 1 ? 'game' : 'games'}…</span>
         ) : null}
-        {list?.length > 0 && (!spoilerFree || shown) && (
-          <button onClick={() => setAll((v) => !v)} className="ml-auto text-[13px] font-semibold normal-case tracking-normal text-accent active:opacity-60">
-            {all ? 'Photos' : 'Stat lines'}
-          </button>
-        )}
       </h2>
       {spoilerFree && !shown ? (
         <Card className="flex items-center justify-between gap-3 px-4 py-3">
@@ -87,26 +82,11 @@ export default function TopPlayers({ lg, games, label }) {
           <button onClick={() => setShown(true)} className="rounded-full bg-fill px-3 py-1 text-[13px] font-semibold text-accent active:opacity-70">Show</button>
         </Card>
       ) : !list ? (
-        <Skeleton className="h-[190px] !rounded-2xl" />
-      ) : !list.length ? null : !all ? (
-        <Card className="rise grid grid-cols-5 gap-y-1 px-1.5 py-2.5 md:grid-cols-10">
-          {list.map((p, i) => (
-            <Link key={`${p.gameId}:${p.id}`} to={`/${lg}/player/${p.id}`} title={`${p.name} · ${p.line}`} className="flex min-w-0 flex-col items-center rounded-xl px-0.5 py-1 active:bg-fill">
-              <span className="relative">
-                <Headshot src={p.headshot} size={50} />
-                <span className={`num absolute -left-1.5 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-card px-[3px] text-[11.5px] font-bold ${i === 0 ? 'text-accent' : 'text-label-2'}`}>{i + 1}</span>
-                <span className="absolute -right-1.5 -top-1 grid h-[18px] w-[18px] place-items-center rounded-full bg-card"><TeamLogo abbr={p.teamAbbr} size={14} league={lg} /></span>
-                {p.live && <span className="live-dot absolute bottom-0 right-0 h-[9px] w-[9px] rounded-full border-2 border-card bg-live" />}
-              </span>
-              <span className="num mt-1 text-[14px] font-bold leading-tight">{p.rating.toFixed(1)}</span>
-              <span className="w-full truncate text-center text-[10.5px] leading-tight text-label-2">{lastName(p.name)}</span>
-            </Link>
-          ))}
-        </Card>
-      ) : (
+        <Skeleton className="h-[290px] !rounded-2xl" />
+      ) : !list.length ? null : (
         <Card className="rise overflow-hidden">
           <div className="divide-y divide-sep">
-            {list.map((p, i) => (
+            {rows.map((p, i) => (
               <div key={`${p.gameId}:${p.id}`} className="flex items-center">
                 <span className={`num w-9 shrink-0 pl-3.5 text-center text-[15px] font-bold md:pl-4 ${i === 0 ? 'text-accent' : 'text-label-3'}`}>{i + 1}</span>
                 <Link to={`/${lg}/player/${p.id}`} aria-label={`${p.name} profile`} className="shrink-0 py-2.5 pl-2 active:opacity-60">
@@ -115,7 +95,7 @@ export default function TopPlayers({ lg, games, label }) {
                 <Link to={`/${lg}/game/${p.gameId}?tab=${p.side}`} className="flex min-w-0 flex-1 items-center gap-2 py-2.5 pl-3 pr-2.5 active:bg-fill md:pr-3">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-semibold">{p.name}</span>
-                    <span className="num block truncate text-[12.5px] text-label">{p.line}</span>
+                    <span className="num block text-[12.5px] leading-snug text-label [overflow-wrap:anywhere]">{p.line}</span>
                     <span className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-label-2">
                       <TeamLogo abbr={p.teamAbbr} size={14} league={lg} />
                       {p.live && <span className="flex shrink-0 items-center gap-1 font-semibold text-live"><span className="live-dot h-[5px] w-[5px] rounded-full bg-live" />Live</span>}
@@ -131,9 +111,14 @@ export default function TopPlayers({ lg, games, label }) {
               </div>
             ))}
           </div>
+          {list.length > 5 && (
+            <button onClick={() => setAll((v) => !v)} className="w-full border-t border-sep py-2.5 text-[13.5px] font-semibold text-accent active:bg-fill">
+              {all ? 'Show top 5' : `Show top ${list.length}`}
+            </button>
+          )}
         </Card>
       )}
-      {list?.length > 0 && (!spoilerFree || shown) && <p className="mt-1.5 px-1 text-[11.5px] leading-snug text-label-3">{HOW[lg]} {all ? 'Tap a row for the game, or the photo for the player.' : `The number is ${UNIT[lg].toLowerCase()}. Tap a player to open their page.`}</p>}
+      {list?.length > 0 && (!spoilerFree || shown) && <p className="mt-1.5 px-1 text-[11.5px] leading-snug text-label-3">{HOW[lg]} Tap a row for the game, or the photo for the player.</p>}
     </section>
   );
 }

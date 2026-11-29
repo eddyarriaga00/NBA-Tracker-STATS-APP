@@ -17,6 +17,7 @@ export default function OnThisDay({ lg }) {
   }, [seen]);
   const { data } = useData(() => (seen ? getOnThisDay(lg) : null), [lg, seen]);
   const top = data?.length ? data.reduce((a, b) => (b.score > a.score ? b : a)) : null;
+  const [all, setAll] = useState(false);
   const today = new Date().toLocaleDateString([], { month: 'long', day: 'numeric' });
 
   return (
@@ -26,8 +27,8 @@ export default function OnThisDay({ lg }) {
           <h2 className="mb-1.5 px-1 text-[11.5px] font-semibold uppercase tracking-wide text-label-2 md:text-[13px]">
             On this day · {today}
           </h2>
-          <Card className="rise divide-y divide-sep">
-            {data.map((x) => (
+          <Card className="rise divide-y divide-sep overflow-hidden">
+            {(all ? data : data.slice(0, 3)).map((x) => (
               <Link key={x.year} to={`/${lg}/game/${x.gameId}`} className="flex items-center gap-3 px-4 py-2.5 active:bg-fill">
                 <span className="num w-10 shrink-0 text-[13px] font-semibold text-label-2">{x.year}</span>
                 <Headshot src={x.player.headshot} size={34} />
@@ -44,6 +45,11 @@ export default function OnThisDay({ lg }) {
                 <span className="num shrink-0 text-right text-[14px] font-bold">{x.stat}</span>
               </Link>
             ))}
+            {data.length > 3 && (
+              <button onClick={() => setAll((v) => !v)} className="w-full py-2.5 text-[13.5px] font-semibold text-accent active:bg-fill">
+                {all ? 'Show recent 3' : `Show all ${data.length} years`}
+              </button>
+            )}
           </Card>
         </>
       )}

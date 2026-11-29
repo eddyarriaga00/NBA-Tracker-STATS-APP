@@ -157,7 +157,7 @@ export function Injuries({ preview, home, away, title = 'Injury Report' }) {
                       <div className="truncate text-[14px] font-semibold">
                         {p.name} {p.pos && <span className="text-[12px] font-normal text-label-2">{p.pos}</span>}
                       </div>
-                      <div className="truncate text-[12px] text-label-2">
+                      <div className="text-[12px] leading-snug text-label-2">
                         {[p.detail, p.returnDate && `Est. return ${shortDate(p.returnDate)}`].filter(Boolean).join(' · ')}
                       </div>
                     </div>
