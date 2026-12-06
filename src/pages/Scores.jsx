@@ -95,13 +95,11 @@ function GameGrid({ games, loading, error, reload, emptyTitle, emptySub, byDay =
             </h2>
           )}
           {compact ? (
-            // One sheet of tiles sharing hairlines; the outer edge trims the last row's and column's lines.
-            <div className="rise overflow-hidden rounded-2xl bg-card">
-              <div className="-mb-px -mr-px grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-                {sec.games.map((g) => (
-                  <GameTile key={g.id} g={g} favorite={fav(g)} comments={counts[`${g.league}:game:${g.id}`] ?? 0} />
-                ))}
-              </div>
+            // Each game is its own rounded tile, so live/favourite rings follow the corners; a lone game fills the row.
+            <div className="rise grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-2.5 xl:grid-cols-4">
+              {sec.games.map((g) => (
+                <GameTile key={g.id} g={g} favorite={fav(g)} comments={counts[`${g.league}:game:${g.id}`] ?? 0} className={sec.games.length === 1 ? 'col-span-full' : ''} />
+              ))}
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 md:gap-3 xl:grid-cols-3">

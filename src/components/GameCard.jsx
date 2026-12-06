@@ -300,7 +300,7 @@ function TileRow({ t, big, score, live, dim, winner, hasBall, redZone, children 
 }
 
 /** The small score tile: two of them fit side by side on a phone. */
-export function GameTile({ g, comments = 0, favorite = false }) {
+export function GameTile({ g, comments = 0, favorite = false, className = '' }) {
   const { status, home, away, situation } = g;
   const spoilers = useSpoilers();
   const morph = useMorph(g.id);
@@ -326,9 +326,9 @@ export function GameTile({ g, comments = 0, favorite = false }) {
       to={`/${g.league}/game/${g.id}`}
       onClick={() => { seedGame(g); setMorph(g.id); }}
       style={{ viewTransitionName: morph ? MORPH_NAME : undefined }}
-      className={`relative flex flex-col border-b border-r border-sep bg-card px-2.5 py-2.5 transition active:bg-fill md:px-3 ${
+      className={`relative flex flex-col rounded-2xl bg-card px-2.5 py-2.5 transition active:bg-fill md:px-3 ${
         live ? 'shadow-[inset_0_0_0_1.5px_var(--live)]' : favorite ? 'shadow-[inset_0_0_0_1.5px_rgba(255,204,0,0.6)]' : ''
-      }`}
+      } ${className}`}
     >
       <div className="space-y-2">
         <TileRow {...row(away)}>
