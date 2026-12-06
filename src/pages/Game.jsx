@@ -329,7 +329,7 @@ function PlayerCell({ a, lg, width = 'max-w-[124px]' }) {
     <Link to={`/${lg}/player/${a.id}`} className="flex items-center gap-2">
       <Headshot src={a.headshot} size={26} />
       <div className="min-w-0">
-        <div className={`${width} min-w-0 [overflow-wrap:anywhere] text-[13.5px] font-semibold leading-tight md:max-w-none`}><span className="md:hidden">{fitName(a.short)}</span><span className="max-md:hidden">{a.short}</span></div>
+        <div className={`${width} min-w-[92px] break-words text-[13.5px] font-semibold leading-tight md:max-w-none`}><span className="md:hidden">{fitName(a.short)}</span><span className="max-md:hidden">{a.short}</span></div>
         <div className="text-[10.5px] leading-tight text-label-2">
           {[a.pos, a.jersey && `#${a.jersey}`].filter(Boolean).join(' · ')}
           <InjuryTag id={a.id} />
@@ -429,7 +429,7 @@ function PlayerLines({ labels, groups, lg }) {
                   <Link to={`/${lg}/player/${a.id}`} className="sticky left-0 z-10 flex w-[132px] shrink-0 items-center gap-2 bg-card py-1.5 pl-3 pr-1.5 md:w-[190px]">
                     <Headshot src={a.headshot} size={26} />
                     <span className="min-w-0">
-                      <span className="[overflow-wrap:anywhere] text-[13px] font-semibold leading-[1.15] [overflow-wrap:anywhere] md:text-[13.5px]">{a.short}</span>
+                      <span className="block break-words text-[13px] font-semibold leading-[1.15] md:text-[13.5px]">{a.short}</span>
                       <span className="block min-w-0 [overflow-wrap:anywhere] text-[10.5px] text-label-2">
                         {[a.pos, a.jersey && `#${a.jersey}`].filter(Boolean).join(' · ')}
                         {a.starter && <span className="ml-1 rounded bg-fill px-1 text-[9.5px] font-bold text-label-2">S</span>}
