@@ -154,7 +154,7 @@ export function Injuries({ preview, home, away, title = 'Injury Report' }) {
                   <Link key={p.id ?? p.name} to={p.id ? `/${lg}/player/${p.id}` : '#'} className="flex items-center gap-3 px-4 py-2 transition hover:bg-fill/40">
                     <Headshot src={p.headshot} size={32} />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[14px] font-semibold">
+                      <div className="min-w-0 [overflow-wrap:anywhere] text-[14px] font-semibold">
                         {p.name} {p.pos && <span className="text-[12px] font-normal text-label-2">{p.pos}</span>}
                       </div>
                       <div className="text-[12px] leading-snug text-label-2">

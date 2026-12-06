@@ -210,8 +210,8 @@ export default function Search({ open, onClose, league }) {
                     <Link key={r.to} to={r.to} onClick={onClose} className={row}>
                       {r.kind === 'team' ? <TeamLogo league={r.league} abbr={r.abbr} size={30} /> : r.kind === 'player' ? <Headshot src={r.img} size={34} /> : <Icon.Search className="mx-1.5 h-[18px] w-[18px] text-label-3" />}
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-[16px] font-semibold">{r.name}</div>
-                        {r.sub && <div className="truncate text-[12px] text-label-2">{r.sub}</div>}
+                        <div className="min-w-0 [overflow-wrap:anywhere] text-[16px] font-semibold">{r.name}</div>
+                        {r.sub && <div className="min-w-0 [overflow-wrap:anywhere] text-[12px] text-label-2">{r.sub}</div>}
                       </div>
                       {r.league && <Badge lg={r.league} />}
                     </Link>
@@ -238,7 +238,7 @@ export default function Search({ open, onClose, league }) {
                       >
                         <TeamLogo league={t.league} abbr={t.abbr} size={30} />
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-[16px] font-semibold">{t.name}</div>
+                          <div className="min-w-0 [overflow-wrap:anywhere] text-[16px] font-semibold">{t.name}</div>
                           <div className="text-[12px] text-label-2">{t.record}</div>
                         </div>
                         <Badge lg={t.league} />
@@ -258,8 +258,8 @@ export default function Search({ open, onClose, league }) {
                           <TeamLogo league={g.league} abbr={g.home.abbr} size={26} />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-[16px] font-semibold">{g.away.name} at {g.home.name}</div>
-                          <div className="truncate text-[12px] text-label-2">
+                          <div className="min-w-0 [overflow-wrap:anywhere] text-[16px] font-semibold">{g.away.name} at {g.home.name}</div>
+                          <div className="min-w-0 [overflow-wrap:anywhere] text-[12px] text-label-2">
                             {g.status.state === 'in' ? <span className="font-semibold text-live">Live</span> : g.status.state === 'post' ? 'Final' : `${new Date(g.date).toLocaleDateString([], { weekday: 'short' })} ${g.status.label}`}
                           </div>
                         </div>
@@ -283,8 +283,8 @@ export default function Search({ open, onClose, league }) {
                     >
                       <Headshot src={p.headshot} size={38} />
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-[16px] font-semibold">{p.name}</div>
-                        <div className="truncate text-[12px] text-label-2">{p.team}</div>
+                        <div className="min-w-0 [overflow-wrap:anywhere] text-[16px] font-semibold">{p.name}</div>
+                        <div className="min-w-0 [overflow-wrap:anywhere] text-[12px] text-label-2">{p.team}</div>
                       </div>
                       <Badge lg={p.league} />
                     </Link>
@@ -299,8 +299,8 @@ export default function Search({ open, onClose, league }) {
                       <Link key={u.user_id} to={`/u/${u.user_id}`} onClick={onClose} className={row}>
                         <UserAvatar profile={u} size={36} />
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-[16px] font-semibold">{u.display_name}</div>
-                          {u.username && <div className="truncate text-[12px] text-label-2">@{u.username}</div>}
+                          <div className="min-w-0 [overflow-wrap:anywhere] text-[16px] font-semibold">{u.display_name}</div>
+                          {u.username && <div className="min-w-0 [overflow-wrap:anywhere] text-[12px] text-label-2">@{u.username}</div>}
                         </div>
                       </Link>
                     ))}
@@ -313,7 +313,7 @@ export default function Search({ open, onClose, league }) {
                   <div className={list}>
                     {pageHits.map((p) => (
                       <Link key={p.to} to={p.to} onClick={onClose} className={row}>
-                        <div className="min-w-0 flex-1 truncate text-[16px] font-semibold">{p.label}</div>
+                        <div className="min-w-0 flex-1 min-w-0 [overflow-wrap:anywhere] text-[16px] font-semibold">{p.label}</div>
                         {p.league && <Badge lg={p.league} />}
                         <Icon.ChevronRight className="h-4 w-4 text-label-3" />
                       </Link>

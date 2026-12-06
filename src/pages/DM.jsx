@@ -85,8 +85,8 @@ export default function DM() {
           <Link to={`/u/${id}`} className="flex min-w-0 flex-1 items-center gap-2.5 active:opacity-60">
             <UserAvatar profile={p} size={36} />
             <span className="min-w-0">
-              <span className="block truncate text-[16px] font-semibold leading-tight">{p?.display_name ?? ' '}</span>
-              {p && <span className="block truncate text-[12px] text-label-2">@{p.username}</span>}
+              <span className="block min-w-0 [overflow-wrap:anywhere] text-[16px] font-semibold leading-tight">{p?.display_name ?? ' '}</span>
+              {p && <span className="block min-w-0 [overflow-wrap:anywhere] text-[12px] text-label-2">@{p.username}</span>}
             </span>
           </Link>
         </div>

@@ -97,7 +97,7 @@ export function Segmented({ options, value, onChange, className = '' }) {
           role="tab"
           aria-selected={o.value === value}
           onClick={() => onChange(o.value)}
-          className={`relative z-10 truncate px-2 py-[6px] text-[12.5px] font-semibold transition-colors md:px-3 md:py-[7px] md:text-[13px] ${
+          className={`relative z-10 min-w-0 [overflow-wrap:anywhere] px-2 py-[6px] text-[12.5px] font-semibold transition-colors md:px-3 md:py-[7px] md:text-[13px] ${
             o.value === value ? 'text-label' : 'text-label-2 hover:text-label'
           }`}
         >
@@ -152,7 +152,7 @@ export function PageTitle({ eyebrow, children, right }) {
     <div className="mb-3 flex items-end justify-between gap-3 px-1">
       <div className="min-w-0">
         {eyebrow && (
-          <div className="truncate text-[11.5px] font-semibold uppercase tracking-wide text-label-2 md:text-[13px]">{eyebrow}</div>
+          <div className="min-w-0 [overflow-wrap:anywhere] text-[11.5px] font-semibold uppercase tracking-wide text-label-2 md:text-[13px]">{eyebrow}</div>
         )}
         <h1 className="font-display text-[28px] font-bold leading-tight tracking-tight md:text-[34px]">{children}</h1>
       </div>

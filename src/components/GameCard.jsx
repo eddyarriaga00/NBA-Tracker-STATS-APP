@@ -33,7 +33,7 @@ function Form({ form }) {
           className="flex w-[31px] flex-col items-center gap-[2px]"
         >
           <span className={`h-[7px] w-[7px] rounded-full ${f.r === 'W' ? 'bg-[#30a46c]' : 'border-[1.5px] border-live'}`} />
-          <span className="whitespace-nowrap text-[9.5px] leading-none text-label-3 num">{md(f.date)}</span>
+          <span className="text-[9.5px] leading-none text-label-3 num">{md(f.date)}</span>
         </span>
       ))}
     </span>
@@ -41,25 +41,20 @@ function Form({ form }) {
 }
 
 // A game can list six local channels; the card names the first and counts the rest.
-const shortBroadcast = (b) => {
-  const list = String(b ?? '').split(/,\s*/).filter(Boolean);
-  return list.length > 1 ? `${list[0]} +${list.length - 1}` : list[0] ?? '';
-};
+// Every channel is listed; long lists wrap.
+const shortBroadcast = (b) => String(b ?? '').split(/,\s*/).filter(Boolean).join(', ');
 
 function Injuries({ inj }) {
-  const outs = inj.out ?? [];
-  const gtd = inj.gtd ?? [];
-  const list = outs.length ? outs : gtd;
-  if (!list.length) return null;
-  const out = outs.length > 0;
-  const label = list.length === 1 ? `${lastName(list[0].name)} ${out ? 'out' : 'GTD'}` : `${list.length} ${out ? 'out' : 'GTD'}`;
-  const all = [...outs.map((i) => `${i.name}: ${i.status}`), ...gtd.map((i) => `${i.name}: ${i.status}`)].join('\n');
-  return (
-    <span title={all} className="flex max-w-[45%] shrink-0 items-center gap-1 text-[11px] font-semibold text-label-2">
-      <span className={`h-[7px] w-[7px] shrink-0 rounded-full ${out ? 'bg-live' : 'bg-[#ffcc00]'}`} />
-      <span className="truncate">{label}</span>
+  const groups = [
+    { list: inj.out ?? [], word: 'out', dot: 'bg-live' },
+    { list: inj.gtd ?? [], word: 'GTD', dot: 'bg-[#ffcc00]' },
+  ].filter((x) => x.list.length);
+  return groups.map((x) => (
+    <span key={x.word} title={x.list.map((i) => `${i.name}: ${i.status}`).join('\n')} className="mt-1 flex items-start gap-1 text-[11px] font-semibold leading-[14px] text-label-2">
+      <span className={`mt-[3.5px] h-[7px] w-[7px] shrink-0 rounded-full ${x.dot}`} />
+      <span className="min-w-0 break-words">{x.list.map((i) => i.name).join(', ')} {x.word}</span>
     </span>
-  );
+  ));
 }
 
 function TeamRow({ t, state, dim, hasBall, redZone, hide, extra, edge, noScore }) {
@@ -70,7 +65,7 @@ function TeamRow({ t, state, dim, hasBall, redZone, hide, extra, edge, noScore }
       {edge && <span aria-hidden className="absolute -bottom-0.5 -left-3.5 -top-0.5 w-[3.5px] rounded-r-full md:-left-4" style={{ background: edge }} />}
       <TeamLogo abbr={t.abbr} size={26} className="md:h-[30px] md:w-[30px]" />
       <div className="min-w-0 flex-1">
-        <div className={`flex items-center gap-1.5 truncate text-[15px] font-semibold leading-tight md:text-[17px] ${dim ? 'text-label-2' : ''}`}>
+        <div className={`flex items-center gap-1.5 min-w-0 [overflow-wrap:anywhere] text-[15px] font-semibold leading-tight md:text-[17px] ${dim ? 'text-label-2' : ''}`}>
           {t.name}
           {hasBall && (
             <span
@@ -80,19 +75,19 @@ function TeamRow({ t, state, dim, hasBall, redZone, hide, extra, edge, noScore }
           )}
         </div>
         {/* Records update after a game ends, so they'd spoil the result. */}
-        <div className={`flex gap-1.5 truncate text-[11px] text-label-2 num md:text-[12px] items-center`}>
+        <div className={`flex gap-1.5 min-w-0 [overflow-wrap:anywhere] text-[11px] text-label-2 num md:text-[12px] items-center`}>
           {hide ? '\u00a0' : (
             <>
               <span>{t.record}</span>
               {extra?.streak && <><span className="text-label-3">·</span><Streak s={extra.streak} /></>}
-              {extra?.next && <><span className="text-label-3">·</span><span className="truncate">Next {nextLabel(extra.next)}</span></>}
+              {extra?.next && <><span className="text-label-3">·</span><span className="min-w-0 [overflow-wrap:anywhere]">Next {nextLabel(extra.next)}</span></>}
             </>
           )}
         </div>
         {/* Last games get their own line so their dates always fit next to an injury note. */}
         {!hide && extra?.form?.length > 0 && <Form form={extra.form} />}
-      </div>
-      {state === 'pre' && extra?.inj && <Injuries inj={extra.inj} />}
+        {state === 'pre' && extra?.inj && <Injuries inj={extra.inj} />}
+        </div>
       {showScore && (
         <div className="flex items-center gap-1.5">
           {state === 'in' ? (
@@ -137,7 +132,7 @@ function Countdown({ g, plain = false }) {
   if (new Date(start).toDateString() !== new Date(now).toDateString()) return null; // today only
   if (start - now < -30 * 60_000) return null; // long overdue: the status will update soon
   const soon = start - now <= 15 * 60_000;
-  if (plain) return <span className={`num block truncate ${soon ? 'font-semibold text-accent' : ''}`}>{countdownText(start, now)}</span>;
+  if (plain) return <span className={`num shrink-0 ${soon ? 'font-semibold text-accent' : ''}`}>{countdownText(start, now)}</span>;
   return (
     <span
       className={`num shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
@@ -217,14 +212,14 @@ export default function GameCard({ g, index = 0, comments = 0, favorite = false 
     footer = (
       <div className={`grid gap-x-3 gap-y-0.5 ${g.league === 'nba' && g.leaders.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
         {g.leaders.map((l, i) => (
-          <div key={i} className="truncate">
+          <div key={i} className="min-w-0 [overflow-wrap:anywhere]">
             <span className="font-semibold text-label">{l.primary}</span> · {l.secondary}
           </div>
         ))}
       </div>
     );
   } else if (g.venue) {
-    footer = <span className="block truncate">{g.venue}</span>;
+    footer = <span className="block min-w-0 [overflow-wrap:anywhere]">{g.venue}</span>;
   }
 
   return (
@@ -242,7 +237,7 @@ export default function GameCard({ g, index = 0, comments = 0, favorite = false 
             <span className="flex min-w-0 items-center gap-2 [&>*:first-child]:shrink-0 [&>*:first-child]:whitespace-nowrap">
               <LiveBadge label={status.label} />
               {!hide && situation?.stoppage && situation.stoppage.label !== 'Halftime' && (
-                <span className={`truncate rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${situation.stoppage.kind === 'injury' ? 'bg-live/12 text-live' : 'bg-[#ffd60a]/20 text-[#806000] dark:text-[#ffd60a]'}`}>{situation.stoppage.icon} {situation.stoppage.label}</span>
+                <span className={`min-w-0 [overflow-wrap:anywhere] rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${situation.stoppage.kind === 'injury' ? 'bg-live/12 text-live' : 'bg-[#ffd60a]/20 text-[#806000] dark:text-[#ffd60a]'}`}>{situation.stoppage.icon} {situation.stoppage.label}</span>
               )}
             </span>
           ) : (
@@ -256,7 +251,7 @@ export default function GameCard({ g, index = 0, comments = 0, favorite = false 
           <span className="flex min-w-0 items-center gap-2 text-label-2">
             <HeatBadge g={g} />
             {favorite && <Icon.Star filled className="h-3.5 w-3.5 shrink-0 text-[#ffcc00]" />}
-            <span className="truncate">{shortBroadcast(g.broadcast)}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">{shortBroadcast(g.broadcast)}</span>
             {comments > 0 && (
               <span className="flex shrink-0 items-center gap-1 rounded-full bg-fill px-2 py-0.5 text-[11px] font-semibold text-label-2">
                 <Icon.Chat className="h-3 w-3" />
@@ -265,7 +260,7 @@ export default function GameCard({ g, index = 0, comments = 0, favorite = false 
             )}
           </span>
         </div>
-        {g.note && <div className="truncate px-4 pt-1 text-[12px] font-medium text-accent">{g.note}</div>}
+        {g.note && <div className="min-w-0 [overflow-wrap:anywhere] px-4 pt-1 text-[12px] font-medium text-accent">{g.note}</div>}
         <div className="space-y-2 px-3.5 pb-3 pt-2.5 md:space-y-3 md:px-4 md:pb-3.5 md:pt-3">
           <TeamRow t={away} state={status.state} dim={final && !away.winner} hasBall={poss && poss === away.id} redZone={situation?.redZone} hide={hide} extra={extraFor(away)} edge={edgeOf(away)} noScore={off} />
           <TeamRow t={home} state={status.state} dim={final && !home.winner} hasBall={poss && poss === home.id} redZone={situation?.redZone} hide={hide} extra={extraFor(home)} edge={edgeOf(home)} noScore={off} />
@@ -291,15 +286,15 @@ function TileRow({ t, big, score, live, dim, winner, hasBall, redZone, children 
           {score && live ? (
             <RollingNumber value={t.score} className="num font-display text-[23px] font-bold leading-none tracking-tight" />
           ) : (
-            <span className={`num font-display leading-none tracking-tight ${score ? 'text-[23px] font-bold' : 'text-[18px] font-semibold'} ${dim ? 'text-label-3' : ''}`}>{big}</span>
+            <span className={`num whitespace-nowrap font-display leading-none tracking-tight ${score ? 'text-[23px] font-bold' : 'text-[18px] font-semibold'} ${dim ? 'text-label-3' : ''}`}>{big}</span>
           )}
           {winner && <span aria-label="Winner" className="h-0 w-0 border-y-[5px] border-r-[6px] border-y-transparent border-r-label" />}
           {hasBall && <span title="Possession" className={`inline-block h-[8px] w-[12px] rounded-[50%] ${redZone ? 'bg-live' : 'bg-[#8b5a2b]'}`} />}
         </div>
-        <div className={`mt-[2px] truncate text-[11.5px] leading-[14px] ${dim ? 'text-label-3' : 'text-label-2'}`}>{t.name}</div>
+        <div className={`mt-[2px] break-words text-[11.5px] leading-[14px] ${dim ? 'text-label-3' : 'text-label-2'}`}>{t.name}</div>
       </div>
-      {/* Sits beside the score, which is always short, so the name below keeps the full width. */}
-      <div className="absolute right-0 top-0 flex max-w-[58%] flex-col items-end text-right text-[11px] leading-[13px] text-label-2">{children}</div>
+      {/* Status sits beside the short score line; the name below keeps the full width. */}
+      {children && <div className="absolute right-0 top-0 flex flex-col items-end text-right text-[11px] leading-[13px] text-label-2">{children}</div>}
     </div>
   );
 }
@@ -337,38 +332,38 @@ export function GameTile({ g, comments = 0, favorite = false }) {
     >
       <div className="space-y-2">
         <TileRow {...row(away)}>
-          <span className={`flex max-w-full items-center gap-1 whitespace-nowrap text-[12.5px] font-bold leading-[14px] ${live ? 'text-live' : final ? 'text-label' : 'text-label-2'}`}>
+          <span className={`flex max-w-full items-center gap-1 text-[12.5px] font-bold leading-[14px] ${live ? 'text-live' : final ? 'text-label' : 'text-label-2'}`}>
             {live && <span className="live-dot h-[6px] w-[6px] shrink-0 rounded-full bg-live" />}
-            <span className="truncate">{status.postponed ? status.label || 'Postponed' : status.noScore ? 'No score' : status.label}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">{status.postponed ? status.label || 'Postponed' : status.noScore ? 'No score' : status.label}</span>
           </span>
+        </TileRow>
+        <TileRow {...row(home)} />
+      </div>
+      {(g.broadcast || comments > 0 || favorite || hide || down || status.state === 'pre') && (
+        <div className="mt-1.5 flex flex-wrap items-start gap-x-1.5 gap-y-0.5 text-[11px] leading-[13px] text-label-2">
           {hide ? (
             <button
               onClick={(e) => { e.preventDefault(); e.stopPropagation(); spoilers.reveal(g); }}
-              className="mt-[2px] rounded-full bg-fill px-2 py-[1px] text-[11px] font-semibold text-accent active:scale-95"
+              className="shrink-0 rounded-full bg-fill px-2 py-[1px] text-[11px] font-semibold text-accent active:scale-95"
             >
               Reveal
             </button>
           ) : down ? (
-            <span className={`block max-w-full truncate ${situation.redZone ? 'font-semibold text-live' : ''}`}>{down}</span>
+            <span className={`shrink-0 ${situation.redZone ? 'font-semibold text-live' : ''}`}>{down}</span>
           ) : status.state === 'pre' && !off ? (
             <Countdown g={g} plain />
           ) : null}
-        </TileRow>
-        <TileRow {...row(home)}>
-          <span className="block max-w-[74px] truncate">{shortBroadcast(g.broadcast)}</span>
-          {(comments > 0 || favorite) && (
-            <span className="mt-[1px] flex items-center gap-1.5">
-              {favorite && <Icon.Star filled className="h-3 w-3 text-[#ffcc00]" />}
-              {comments > 0 && (
-                <span className="num flex items-center gap-[3px] font-semibold">
-                  <Icon.Chat className="h-3 w-3" />
-                  {comments}
-                </span>
-              )}
+
+          <span className="min-w-0 flex-1 break-words">{shortBroadcast(g.broadcast)}</span>
+          {favorite && <Icon.Star filled className="h-3 w-3 shrink-0 text-[#ffcc00]" />}
+          {comments > 0 && (
+            <span className="num flex shrink-0 items-center gap-[3px] font-semibold">
+              <Icon.Chat className="h-3 w-3" />
+              {comments}
             </span>
           )}
-        </TileRow>
-      </div>
+        </div>
+      )}
     </Link>
   );
 }

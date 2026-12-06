@@ -40,7 +40,7 @@ function Slot({ s, lg, win, lose, bye }) {
   if (!s?.team) {
     return (
       <div className={`${base} text-[11.5px] italic text-label-3`} style={{ height: ROW }}>
-        <span className="truncate">{s?.label ?? 'TBD'}</span>
+        <span className="min-w-0 [overflow-wrap:anywhere]">{s?.label ?? 'TBD'}</span>
       </div>
     );
   }
@@ -50,7 +50,7 @@ function Slot({ s, lg, win, lose, bye }) {
       <span className="num w-3.5 shrink-0 text-right text-[10px] font-semibold text-label-2">{t.seed < 99 ? t.seed : ''}</span>
       {/* eager: lazy images inside a sideways scroller often never load */}
       <TeamLogo abbr={t.abbr} size={17} eager />
-      <span className={`min-w-0 flex-1 truncate text-[13px] ${win ? 'font-bold' : 'font-semibold'}`}>{t.abbr}</span>
+      <span className={`min-w-0 flex-1 min-w-0 [overflow-wrap:anywhere] text-[13px] ${win ? 'font-bold' : 'font-semibold'}`}>{t.abbr}</span>
       {s.value != null ? (
         <span className={`num shrink-0 text-[13px] ${win ? 'font-bold' : 'font-semibold text-label-2'}`}>{s.value}</span>
       ) : (
@@ -221,7 +221,7 @@ export default function Bracket({ confs, season }) {
             {headers.map(([conf, name], i) => (
               <div key={i} className="absolute text-center leading-tight" style={{ left: colX(i), width: CW, top: 0 }}>
                 <div className="text-[10px] font-bold uppercase tracking-wide text-label-3">{conf || '🏆'}</div>
-                <div className={`truncate text-[11px] font-semibold uppercase tracking-wide ${i === 3 ? 'text-[#806000] dark:text-[#ffd60a]' : 'text-label-2'}`}>{name}</div>
+                <div className={`min-w-0 [overflow-wrap:anywhere] text-[11px] font-semibold uppercase tracking-wide ${i === 3 ? 'text-[#806000] dark:text-[#ffd60a]' : 'text-label-2'}`}>{name}</div>
               </div>
             ))}
             <svg className="pointer-events-none absolute inset-0" width={WIDTH} height={HEIGHT} aria-hidden>

@@ -153,7 +153,7 @@ function StarPlayer({ g }) {
             <div className="text-[10.5px] font-bold uppercase tracking-wide text-[#806000] dark:text-[#ffd60a]">
               {g.status.state === 'post' ? '★ Player of the game' : '★ Top performer so far'}
             </div>
-            <div className="truncate text-[16px] font-bold leading-tight">{p.name}</div>
+            <div className="min-w-0 [overflow-wrap:anywhere] text-[16px] font-bold leading-tight">{p.name}</div>
             <div className="mt-0.5 flex items-start gap-1.5 text-[12.5px] leading-snug text-label-2">
               {team && <TeamLogo abbr={team.abbr} size={14} className="mt-[2px] shrink-0" />}
               <span className="num text-label">{p.line}</span>
@@ -281,8 +281,8 @@ function GameLeaders({ g }) {
         <Headshot src={p.headshot} size={big ? 34 : 30} className="md:h-10 md:w-10" />
         <div className="min-w-0">
           {/* A long "J. Johnson" drops the initial on a phone rather than being cut off. */}
-          <div className={`truncate font-semibold ${big ? 'text-[14px]' : 'text-[13px] md:text-[14px]'}`}>
-            {p.name.length > (big ? 9 : 12) ? <><span className="md:hidden">{p.name.replace(/^\S+\.\s+/, '')}</span><span className="max-md:hidden">{p.name}</span></> : p.name}
+          <div className={`min-w-0 [overflow-wrap:anywhere] font-semibold ${big ? 'text-[14px]' : 'text-[13px] md:text-[14px]'}`}>
+            {p.name}
           </div>
           {big ? (
             <div className="num font-display text-[18px] font-bold leading-tight md:text-[20px]">{p.value}</div>
@@ -329,7 +329,7 @@ function PlayerCell({ a, lg, width = 'max-w-[124px]' }) {
     <Link to={`/${lg}/player/${a.id}`} className="flex items-center gap-2">
       <Headshot src={a.headshot} size={26} />
       <div className="min-w-0">
-        <div className={`${width} truncate text-[13.5px] font-semibold leading-tight md:max-w-none`}><span className="md:hidden">{fitName(a.short)}</span><span className="max-md:hidden">{a.short}</span></div>
+        <div className={`${width} min-w-0 [overflow-wrap:anywhere] text-[13.5px] font-semibold leading-tight md:max-w-none`}><span className="md:hidden">{fitName(a.short)}</span><span className="max-md:hidden">{a.short}</span></div>
         <div className="text-[10.5px] leading-tight text-label-2">
           {[a.pos, a.jersey && `#${a.jersey}`].filter(Boolean).join(' · ')}
           <InjuryTag id={a.id} />
@@ -429,8 +429,8 @@ function PlayerLines({ labels, groups, lg }) {
                   <Link to={`/${lg}/player/${a.id}`} className="sticky left-0 z-10 flex w-[132px] shrink-0 items-center gap-2 bg-card py-1.5 pl-3 pr-1.5 md:w-[190px]">
                     <Headshot src={a.headshot} size={26} />
                     <span className="min-w-0">
-                      <span className="line-clamp-2 text-[13px] font-semibold leading-[1.15] [overflow-wrap:anywhere] md:text-[13.5px]">{a.short}</span>
-                      <span className="block truncate text-[10.5px] text-label-2">
+                      <span className="[overflow-wrap:anywhere] text-[13px] font-semibold leading-[1.15] [overflow-wrap:anywhere] md:text-[13.5px]">{a.short}</span>
+                      <span className="block min-w-0 [overflow-wrap:anywhere] text-[10.5px] text-label-2">
                         {[a.pos, a.jersey && `#${a.jersey}`].filter(Boolean).join(' · ')}
                         {a.starter && <span className="ml-1 rounded bg-fill px-1 text-[9.5px] font-bold text-label-2">S</span>}
                         <InjuryTag id={a.id} />
@@ -539,7 +539,7 @@ function Boxes({ g, focus }) {
             <section key={side} ref={refs[side]} className="min-w-0 scroll-mt-16">
               <div className="mb-2 flex items-center gap-2 px-1">
                 <TeamLogo abbr={t.abbr} size={22} />
-                <span className="min-w-0 flex-1 truncate text-[15px] font-bold">{t.name}</span>
+                <span className="min-w-0 flex-1 min-w-0 [overflow-wrap:anywhere] text-[15px] font-bold">{t.name}</span>
                 <button onClick={() => jump(other)} className="flex shrink-0 items-center gap-1 rounded-full bg-fill px-2 py-[3px] text-[11.5px] font-semibold text-label-2 active:opacity-60 lg:hidden">
                   <TeamLogo abbr={g[other].abbr} size={13} /> {g[other].abbr} {side === 'away' ? '↓' : '↑'}
                 </button>
@@ -1034,7 +1034,7 @@ function Drives({ g }) {
                   <div className={`text-[15px] ${d.isScore ? 'font-bold' : 'font-semibold'}`}>
                     {current && live ? <span className="text-live">Current Drive</span> : d.result || 'Drive'}
                   </div>
-                  <div className="truncate text-[12px] text-label-2">
+                  <div className="min-w-0 [overflow-wrap:anywhere] text-[12px] text-label-2">
                     {periodName(d.period)} {d.clock} · {d.description}
                   </div>
                 </div>
@@ -1083,7 +1083,7 @@ function Officials({ g }) {
           <div key={`${o.name}${i}`} className="flex items-center gap-3 px-4 py-2.5 sm:border-b sm:border-sep">
             <Initials name={o.name} />
             <span className="min-w-0">
-              <span className="block truncate text-[14.5px] font-semibold">{o.name}</span>
+              <span className="block min-w-0 [overflow-wrap:anywhere] text-[14.5px] font-semibold">{o.name}</span>
               {o.role && <span className="block text-[12px] text-label-2">{role(o, i)}</span>}
             </span>
           </div>
@@ -1449,7 +1449,7 @@ export default function Game() {
                   <span className="text-[18px]">{g.stoppage.icon}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[11px] font-semibold uppercase tracking-wide text-label-2">Play stopped</span>
-                    <span className="block truncate text-[15px] font-semibold">{g.stoppage.label}</span>
+                    <span className="block min-w-0 [overflow-wrap:anywhere] text-[15px] font-semibold">{g.stoppage.label}</span>
                   </span>
                 </Card>
               )}

@@ -38,7 +38,7 @@ export default function Highlights({ videos }) {
               </span>
               {v.duration > 0 && <span className="num absolute bottom-1.5 right-1.5 rounded bg-black/70 px-1.5 text-[11px] font-semibold text-white">{dur(v.duration)}</span>}
             </div>
-            <div className="line-clamp-2 px-3 py-2 text-[13px] font-semibold leading-snug">{v.title}</div>
+            <div className="[overflow-wrap:anywhere] px-3 py-2 text-[13px] font-semibold leading-snug">{v.title}</div>
           </button>
         ))}
       </div>

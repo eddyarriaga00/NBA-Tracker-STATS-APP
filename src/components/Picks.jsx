@@ -60,7 +60,7 @@ function Pickers({ rows, max = 4 }) {
       {rows.slice(0, max).map((r) => (
         <span key={r.user_id} className="flex min-w-0 items-center gap-1 text-[12px] text-label-2">
           <Avatar name={r.nickname} size={16} id={r.user_id} />
-          <span className="max-w-[80px] truncate">{r.nickname}</span>
+          <span className="max-w-[80px] min-w-0 [overflow-wrap:anywhere]">{r.nickname}</span>
         </span>
       ))}
       {rows.length > max && <span className="text-[12px] text-label-3">+{rows.length - max}</span>}
@@ -81,7 +81,7 @@ function TeamButton({ t, picked, locked, onClick, score, won, color, share }) {
       <TeamLogo abbr={t.abbr} size={30} />
       <div className="min-w-0 flex-1">
         {/* With a score showing there's only room for the short name on phones. */}
-        <div className={`truncate text-[15px] font-semibold leading-tight ${won === false ? 'text-label-2' : ''}`}>
+        <div className={`min-w-0 [overflow-wrap:anywhere] text-[15px] font-semibold leading-tight ${won === false ? 'text-label-2' : ''}`}>
           {score != null ? (
             <>
               <span className="sm:hidden">{t.abbr}</span>
@@ -91,7 +91,7 @@ function TeamButton({ t, picked, locked, onClick, score, won, color, share }) {
             t.name
           )}
         </div>
-        <div className="truncate text-[11px] text-label-2 num">{share != null ? `${share}%${score != null ? '' : ' picked'}` : t.record}</div>
+        <div className="min-w-0 [overflow-wrap:anywhere] text-[11px] text-label-2 num">{share != null ? `${share}%${score != null ? '' : ' picked'}` : t.record}</div>
       </div>
       {score != null && <span className={`num font-display text-[20px] font-bold ${won === false ? 'text-label-3' : ''}`}>{score}</span>}
       {picked && (
@@ -131,7 +131,7 @@ export function PickCard({ g, rows = [], me, onPick, onClear }) {
   return (
     <Card className="p-3">
       <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
-        <span className={`truncate text-[12px] font-semibold ${g.status.state === 'in' ? 'text-live' : 'text-label-2'}`}>
+        <span className={`min-w-0 [overflow-wrap:anywhere] text-[12px] font-semibold ${g.status.state === 'in' ? 'text-live' : 'text-label-2'}`}>
           {status}
           {g.note ? ` · ${g.note}` : ''}
         </span>
@@ -259,7 +259,7 @@ export function Leaderboard({ league }) {
               <Avatar name={u.nickname} size={28} id={u.user_id} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <Link to={`/u/${u.user_id}`} className="truncate text-[15px] font-semibold">{u.nickname}</Link>
+                  <Link to={`/u/${u.user_id}`} className="min-w-0 [overflow-wrap:anywhere] text-[15px] font-semibold">{u.nickname}</Link>
                   {u.user_id === me && <span className="text-[11px] font-semibold text-accent">You</span>}
                 </div>
                 <div className="mt-0.5 flex gap-[3px]" aria-label="Last picks, newest first">

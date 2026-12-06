@@ -174,7 +174,7 @@ function Awards({ awards, lg }) {
                 {a.count || `${a.seasons.length || 1}x`}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14.5px] font-semibold">{a.name}</span>
+                <span className="block min-w-0 [overflow-wrap:anywhere] text-[14.5px] font-semibold">{a.name}</span>
                 <span className="block text-[12px] leading-snug text-label-2">{a.seasons.map((y) => seasonLabel(lg, y)).join(', ')}</span>
               </span>
             </div>
@@ -413,12 +413,12 @@ function BestGames({ seasons, lg, id }) {
               <TeamLogo abbr={r.opp} size={26} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5 text-[14px] font-semibold">
-                  <span className="truncate">{r.atVs} {r.opp}</span>
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{r.atVs} {r.opp}</span>
                   <span className={`text-[12px] font-bold ${r.result === 'W' ? 'text-win' : r.result === 'L' ? 'text-live' : 'text-label-2'}`}>{r.result}</span>
                   <span className="text-[12px] font-normal text-label-2">{r.score}</span>
                   {r.playoff && <span className="rounded bg-accent/12 px-1 text-[10px] font-bold text-accent">PO</span>}
                 </span>
-                <span className="block truncate text-[12px] text-label-2">
+                <span className="block min-w-0 [overflow-wrap:anywhere] text-[12px] text-label-2">
                   {new Date(r.date).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}
                   {keys.map(([k, ix]) => ` · ${r.stats[ix]} ${k}`).join('')}
                 </span>
@@ -555,8 +555,8 @@ function News({ news }) {
           <Card className="flex h-full gap-3 overflow-hidden p-3 hover:bg-card-2">
             {n.image && <img src={n.image} alt="" loading="lazy" className="h-20 w-28 shrink-0 rounded-lg object-cover" />}
             <div className="min-w-0">
-              <div className="line-clamp-2 text-[15px] font-semibold leading-snug">{n.headline}</div>
-              <div className="mt-1 line-clamp-2 text-[12px] text-label-2">{n.description}</div>
+              <div className="[overflow-wrap:anywhere] text-[15px] font-semibold leading-snug">{n.headline}</div>
+              <div className="mt-1 [overflow-wrap:anywhere] text-[12px] text-label-2">{n.description}</div>
               <div className="mt-1 flex items-center gap-1 text-[11px] text-label-3">
                 {n.published && new Date(n.published).toLocaleDateString([], { month: 'short', day: 'numeric' })}
                 <Icon.External className="h-3 w-3" />

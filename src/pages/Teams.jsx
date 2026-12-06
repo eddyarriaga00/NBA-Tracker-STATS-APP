@@ -15,7 +15,7 @@ export default function Teams() {
     <div className="flex items-center">
       <Link to={`/${lg}/team/${t.id}`} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-4 transition hover:bg-fill/40">
         <TeamLogo abbr={t.abbr} size={28} className="md:h-8 md:w-8" />
-        <span className="flex-1 truncate text-[15px] font-semibold md:text-[16px]">{t.name}</span>
+        <span className="flex-1 min-w-0 [overflow-wrap:anywhere] text-[15px] font-semibold md:text-[16px]">{t.name}</span>
         <span className="num text-[14px] text-label-2">{t.record}</span>
       </Link>
       <button

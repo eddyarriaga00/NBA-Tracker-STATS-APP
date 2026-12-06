@@ -72,7 +72,7 @@ export default function WinProbability({ wp, home, away, live }) {
     <Card className="mt-3 px-4 pb-3 pt-3">
       <div className="flex items-center justify-between gap-2">
         <div className="text-[13px] font-semibold text-label-2">Win Probability</div>
-        <div className="truncate text-[11.5px] text-label-3">
+        <div className="min-w-0 [overflow-wrap:anywhere] text-[11.5px] text-label-3">
           {hover ? `${periodName(hover.period)} ${hover.clock}` : live ? 'Now' : 'Final'}
         </div>
       </div>
@@ -139,7 +139,7 @@ export default function WinProbability({ wp, home, away, live }) {
               <span>{periodName(hover.period)} {hover.clock}</span>
               {hover.away != null && <span className="num">{away.abbr} {hover.away} – {hover.homeScore} {home.abbr}</span>}
             </div>
-            {hover.text && <div className="mt-0.5 line-clamp-2 text-label-2">{hover.text}</div>}
+            {hover.text && <div className="mt-0.5 [overflow-wrap:anywhere] text-label-2">{hover.text}</div>}
           </div>
         )}
       </div>

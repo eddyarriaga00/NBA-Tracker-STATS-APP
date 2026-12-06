@@ -11,7 +11,7 @@ function Winner({ w, lg, big }) {
     <>
       <Headshot src={w.headshot} size={big ? 56 : 36} />
       <div className="min-w-0 flex-1">
-        <div className={`truncate font-semibold ${big ? 'text-[17px]' : 'text-[14px]'}`}>{w.name || 'Unknown'}</div>
+        <div className={`min-w-0 [overflow-wrap:anywhere] font-semibold ${big ? 'text-[17px]' : 'text-[14px]'}`}>{w.name || 'Unknown'}</div>
         <div className="mt-0.5 flex items-center gap-1.5 text-[12px] text-label-2">
           {w.teamAbbr && <TeamLogo abbr={w.teamAbbr} size={14} league={lg} />}
           {[w.teamAbbr, w.isCoach ? 'Head Coach' : w.pos].filter(Boolean).join(' · ')}
@@ -78,8 +78,8 @@ export default function Awards() {
                 <div className="mb-2.5 flex items-center gap-2">
                   <span className="text-[16px]" aria-hidden>🏆</span>
                   <div className="min-w-0">
-                    <div className="truncate text-[14px] font-bold">{a.name}</div>
-                    {a.description && a.description !== a.name && <div className="truncate text-[11.5px] text-label-2">{a.description}</div>}
+                    <div className="min-w-0 [overflow-wrap:anywhere] text-[14px] font-bold">{a.name}</div>
+                    {a.description && a.description !== a.name && <div className="min-w-0 [overflow-wrap:anywhere] text-[11.5px] text-label-2">{a.description}</div>}
                   </div>
                 </div>
                 {a.winners.map((w) => <Winner key={w.id ?? w.name} w={w} lg={lg} big={i === 0} />)}

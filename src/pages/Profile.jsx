@@ -186,7 +186,7 @@ export default function Profile() {
         <Card className="overflow-hidden">
           <div className="flex flex-col items-center px-5 pb-4 pt-6 text-center">
             <UserAvatar profile={p} size={92} />
-            <h1 className="mt-3 max-w-full truncate font-display text-[25px] font-bold leading-tight tracking-tight">{p.display_name}</h1>
+            <h1 className="mt-3 max-w-full min-w-0 [overflow-wrap:anywhere] font-display text-[25px] font-bold leading-tight tracking-tight">{p.display_name}</h1>
             <div className="text-[14px] text-label-2">@{p.username}</div>
             {p.bio && <p className="mt-2.5 max-w-sm whitespace-pre-wrap text-[14.5px] leading-snug [overflow-wrap:anywhere]">{p.bio}</p>}
             <div className="mt-1.5 text-[12px] text-label-3">

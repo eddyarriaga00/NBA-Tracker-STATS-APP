@@ -44,7 +44,7 @@ function GameRow({ e, lg }) {
       </div>
       <span className="w-5 shrink-0 text-center text-[12px] text-label-2">{e.home ? 'vs' : '@'}</span>
       <TeamLogo abbr={e.opp.abbr} size={26} />
-      <span className="min-w-0 flex-1 truncate text-[14px] font-semibold md:text-[15px]">{e.opp.name}</span>
+      <span className="min-w-0 flex-1 min-w-0 [overflow-wrap:anywhere] text-[14px] font-semibold md:text-[15px]">{e.opp.name}</span>
       {hide ? (
         <span className="shrink-0 text-[13px] text-label-2">{done ? 'Final' : 'Live'}</span>
       ) : done && e.noScore ? (
@@ -90,7 +90,7 @@ function TeamFacts({ lg, data }) {
       {tiles.map(([label, value, cls]) => (
         <div key={label} className="bg-card px-1 py-2.5 text-center">
           <div className={`num text-[16px] font-bold leading-tight md:text-[18px] ${cls ?? ''}`}>{value}</div>
-          <div className="mt-0.5 truncate text-[10.5px] text-label-2 md:text-[11px]">{label}</div>
+          <div className="mt-0.5 min-w-0 [overflow-wrap:anywhere] text-[10.5px] text-label-2 md:text-[11px]">{label}</div>
         </div>
       ))}
     </Card>
@@ -142,7 +142,7 @@ function History({ lg, id, t }) {
           <div className="relative h-[112px] bg-fill md:h-[170px]">
             <img src={venue.image} alt={venue.name} loading="lazy" className="h-full w-full object-cover" onError={(e) => { e.currentTarget.parentElement.style.display = 'none'; }} />
             <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-            <div className="absolute bottom-2 left-3.5 right-3.5 truncate text-[13px] font-semibold text-white md:left-4">{venue.name}</div>
+            <div className="absolute bottom-2 left-3.5 right-3.5 min-w-0 [overflow-wrap:anywhere] text-[13px] font-semibold text-white md:left-4">{venue.name}</div>
           </div>
         )}
         <div className="divide-y divide-sep">
@@ -177,11 +177,11 @@ function History({ lg, id, t }) {
                   <span className="w-[62px] shrink-0 text-[13.5px] font-semibold text-accent">{seasonLabel(lg, r.year)}</span>
                   <span className="num w-[52px] shrink-0 text-[14px] font-bold">{r.record}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[12.5px] text-label-2">
+                    <span className="block min-w-0 [overflow-wrap:anywhere] text-[12.5px] text-label-2">
                       {champ ? <span className="font-semibold text-[#806000] dark:text-[#ffd60a]">🏆 Champions · </span> : null}
                       {r.rank ? (champ ? `#${r.rank} seed` : `${ordinal(r.rank)} in conference`) : ''}
                     </span>
-                    {r.home && r.road && <span className="num block truncate text-[11.5px] text-label-3">{r.home} home · {r.road} away</span>}
+                    {r.home && r.road && <span className="num block min-w-0 [overflow-wrap:anywhere] text-[11.5px] text-label-3">{r.home} home · {r.road} away</span>}
                   </span>
                   <svg aria-hidden width="8" height="13" viewBox="0 0 8 13" className="shrink-0 text-label-3">
                     <path d="M1.5 1.5l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -316,10 +316,10 @@ function Roster({ t, lg }) {
                 <Headshot src={p.headshot} size={36} className="md:h-[42px] md:w-[42px]" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="truncate text-[15px] font-semibold">{p.name}</span>
+                    <span className="min-w-0 [overflow-wrap:anywhere] text-[15px] font-semibold">{p.name}</span>
                     {p.injury && <span className="shrink-0 rounded-full bg-live/12 px-2 py-0.5 text-[10px] font-bold uppercase text-live">{p.injury}</span>}
                   </div>
-                  <div className="truncate text-[12px] text-label-2">
+                  <div className="min-w-0 [overflow-wrap:anywhere] text-[12px] text-label-2">
                     {[p.jersey && `#${p.jersey}`, p.pos, p.college].filter(Boolean).join(' · ')}
                   </div>
                 </div>

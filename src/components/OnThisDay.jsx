@@ -34,12 +34,12 @@ export default function OnThisDay({ lg }) {
                 <Headshot src={x.player.headshot} size={34} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1.5 text-[14.5px] font-semibold">
-                    <span className="truncate">{x.player.name}</span>
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{x.player.name}</span>
                     {x === top && <span aria-label="Best of the day">🔥</span>}
                   </span>
                   <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-label-2">
                     {x.teamAbbr && <TeamLogo abbr={x.teamAbbr} size={14} league={lg} />}
-                    <span className="num truncate">{x.line}</span>
+                    <span className="num min-w-0 [overflow-wrap:anywhere]">{x.line}</span>
                   </span>
                 </span>
                 <span className="num shrink-0 text-right text-[14px] font-bold">{x.stat}</span>

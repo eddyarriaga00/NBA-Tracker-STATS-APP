@@ -128,10 +128,10 @@ function Sheet({ lg, id, onClose }) {
               <div className="flex items-center gap-3">
                 <Headshot src={b.headshot} size={64} />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate font-display text-[22px] font-bold leading-tight tracking-tight">{b.name}</div>
+                  <div className="min-w-0 [overflow-wrap:anywhere] font-display text-[22px] font-bold leading-tight tracking-tight">{b.name}</div>
                   <div className="mt-0.5 flex items-center gap-1.5 text-[13px] text-label-2">
                     {b.team && <TeamLogo abbr={b.team.abbr} size={16} league={lg} />}
-                    <span className="truncate">{[b.team?.name, b.position, b.jersey && `#${b.jersey}`].filter(Boolean).join(' · ')}</span>
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{[b.team?.name, b.position, b.jersey && `#${b.jersey}`].filter(Boolean).join(' · ')}</span>
                   </div>
                   {b.injury && <span className="mt-1 inline-block rounded-full bg-live/12 px-2 py-0.5 text-[11px] font-bold text-live">{b.injury}</span>}
                 </div>

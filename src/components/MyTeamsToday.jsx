@@ -63,9 +63,9 @@ export default function MyTeamsToday({ games, league, filter = () => true }) {
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-1.5 text-[15px] font-semibold leading-tight">
                 {l.live && <span className="live-dot h-[7px] w-[7px] shrink-0 rounded-full bg-live" />}
-                <span className="truncate">{l.title}</span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">{l.title}</span>
               </span>
-              <span className="mt-0.5 block truncate text-[12.5px] text-label-2 num">{l.sub}</span>
+              <span className="mt-0.5 block min-w-0 [overflow-wrap:anywhere] text-[12.5px] text-label-2 num">{l.sub}</span>
             </span>
             <span className="text-[18px] text-label-3" aria-hidden>›</span>
           </Link>

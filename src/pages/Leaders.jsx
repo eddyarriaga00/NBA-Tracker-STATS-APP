@@ -142,7 +142,7 @@ function StatLeaders({ lg, tabs }) {
                 <span className="num w-5 text-right text-[13px] font-semibold text-label-2">{i + 2}</span>
                 <Headshot src={p.headshot} size={36} className="md:h-[42px] md:w-[42px]" />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[14px] font-semibold md:text-[15px]">{p.name}</div>
+                  <div className="min-w-0 [overflow-wrap:anywhere] text-[14px] font-semibold md:text-[15px]">{p.name}</div>
                   <div className="mt-1 flex items-center gap-2">
                     {p.team.abbr && <TeamLogo abbr={p.team.abbr} size={14} />}
                     <div className="h-[4px] flex-1 overflow-hidden rounded-full bg-fill">

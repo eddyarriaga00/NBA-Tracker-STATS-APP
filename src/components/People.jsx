@@ -24,8 +24,8 @@ export function PersonRow({ p, sub, to, right }) {
     <>
       <UserAvatar profile={p} size={44} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15.5px] font-semibold">{p.display_name}</span>
-        <span className="block truncate text-[13px] text-label-2">{sub ?? `@${p.username}`}</span>
+        <span className="block min-w-0 [overflow-wrap:anywhere] text-[15.5px] font-semibold">{p.display_name}</span>
+        <span className="block min-w-0 [overflow-wrap:anywhere] text-[13px] text-label-2">{sub ?? `@${p.username}`}</span>
       </span>
     </>
   );

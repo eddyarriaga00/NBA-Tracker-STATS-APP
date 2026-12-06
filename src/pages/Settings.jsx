@@ -98,8 +98,8 @@ function Profile() {
           <Avatar name={name || '?'} size={56} id={acct?.id} />
         )}
         <div className="min-w-0 flex-1">
-          <div className="truncate font-display text-[21px] font-bold leading-tight tracking-tight">{name || 'No nickname yet'}</div>
-          <div className="truncate text-[13px] text-label-2">
+          <div className="min-w-0 [overflow-wrap:anywhere] font-display text-[21px] font-bold leading-tight tracking-tight">{name || 'No nickname yet'}</div>
+          <div className="min-w-0 [overflow-wrap:anywhere] text-[13px] text-label-2">
             {signedIn ? `${acct.email} · ${acct.provider}` : 'Guest on this device'}
           </div>
         </div>
@@ -171,7 +171,7 @@ function FollowedTeams() {
             <Link to={`/${lg}/team/${id}`} className="flex min-w-0 flex-1 items-center gap-3">
               <TeamLogo abbr={t?.abbr} size={28} league={lg} />
               <span className="min-w-0">
-                <span className="block truncate text-[15.5px]">{t?.name ?? 'Loading…'}</span>
+                <span className="block min-w-0 [overflow-wrap:anywhere] text-[15.5px]">{t?.name ?? 'Loading…'}</span>
                 <span className="block text-[11.5px] uppercase text-label-2">{lg}</span>
               </span>
             </Link>

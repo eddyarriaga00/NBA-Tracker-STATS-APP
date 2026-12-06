@@ -106,8 +106,8 @@ export default function GameFlow({ g }) {
         {team && <TeamLogo abbr={team.abbr} size={14} />}
         <span className="num text-[15px] font-bold leading-none">{v}</span>
       </div>
-      <div className="mt-1 truncate text-[10.5px] leading-tight text-label-2">{sub}</div>
-      {when && <div className="num truncate text-[10px] leading-tight text-label-3">{when}</div>}
+      <div className="mt-1 min-w-0 [overflow-wrap:anywhere] text-[10.5px] leading-tight text-label-2">{sub}</div>
+      {when && <div className="num min-w-0 [overflow-wrap:anywhere] text-[10px] leading-tight text-label-3">{when}</div>}
     </div>
   );
 
@@ -128,7 +128,7 @@ export default function GameFlow({ g }) {
           <span className="font-semibold">{away.abbr}</span>
           {hw && <span className="num font-bold">{pct(100 - hw.home)}</span>}
         </span>
-        <span className="num min-w-0 truncate text-[11.5px] text-label-2">{readout}</span>
+        <span className="num min-w-0 min-w-0 [overflow-wrap:anywhere] text-[11.5px] text-label-2">{readout}</span>
         <span className="flex shrink-0 items-center gap-1.5">
           {hw && <span className="num font-bold">{pct(hw.home)}</span>}
           <span className="font-semibold">{home.abbr}</span>

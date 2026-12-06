@@ -39,7 +39,7 @@ function Pair({ a, b, sub, onPick }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[14.5px] font-semibold leading-snug">{a.name} <span className="font-normal text-label-3">vs</span> {b.name}</span>
-        {sub && <span className="block truncate text-[12px] text-label-2">{sub}</span>}
+        {sub && <span className="block min-w-0 [overflow-wrap:anywhere] text-[12px] text-label-2">{sub}</span>}
       </span>
       <svg aria-hidden width="8" height="13" viewBox="0 0 8 13" className="shrink-0 text-label-3">
         <path d="M1.5 1.5l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -121,8 +121,8 @@ function PlayerPicker({ lg, onPick, exclude }) {
           {hits.map((p) => (
             <button key={p.id} onClick={() => onPick(p.id)} className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-fill/50">
               <Headshot src={p.headshot} size={30} />
-              <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">{p.name}</span>
-              <span className="truncate text-[11.5px] text-label-2">{p.team}</span>
+              <span className="min-w-0 flex-1 min-w-0 [overflow-wrap:anywhere] text-[14px] font-semibold">{p.name}</span>
+              <span className="min-w-0 [overflow-wrap:anywhere] text-[11.5px] text-label-2">{p.team}</span>
             </button>
           ))}
         </div>
@@ -138,10 +138,10 @@ function Header({ p, lg, onChange, side }) {
       <Link to={`/${lg}/player/${b.id}`}>
         <Headshot src={b.headshot} size={76} />
       </Link>
-      <div className="mt-2 w-full truncate font-display text-[16px] font-bold leading-tight md:text-[18px]">{b.name}</div>
+      <div className="mt-2 w-full min-w-0 [overflow-wrap:anywhere] font-display text-[16px] font-bold leading-tight md:text-[18px]">{b.name}</div>
       <div className="mt-0.5 flex items-center gap-1 text-[12px] text-label-2">
         {b.team && <TeamLogo abbr={b.team.abbr} size={14} league={lg} />}
-        <span className="truncate">{[b.team?.abbr, b.posAbbr].filter(Boolean).join(' · ')}</span>
+        <span className="min-w-0 [overflow-wrap:anywhere]">{[b.team?.abbr, b.posAbbr].filter(Boolean).join(' · ')}</span>
       </div>
       <button onClick={onChange} className="mt-1.5 text-[12px] font-semibold text-accent">Change</button>
     </div>
@@ -291,9 +291,9 @@ export default function Compare() {
               <div className="px-4 pb-1 pt-3 text-[15px] font-bold">Bio</div>
               {factRows.map((r) => (
                 <div key={r.label} className="flex items-center justify-between gap-3 border-t border-sep px-4 py-2.5 text-[13.5px]">
-                  <span className="w-[38%] min-w-0 truncate">{r.a}</span>
+                  <span className="w-[38%] min-w-0 min-w-0 [overflow-wrap:anywhere]">{r.a}</span>
                   <span className="shrink-0 text-[12px] font-semibold uppercase tracking-wide text-label-2">{r.label}</span>
-                  <span className="w-[38%] min-w-0 truncate text-right">{r.b}</span>
+                  <span className="w-[38%] min-w-0 min-w-0 [overflow-wrap:anywhere] text-right">{r.b}</span>
                 </div>
               ))}
             </Card>

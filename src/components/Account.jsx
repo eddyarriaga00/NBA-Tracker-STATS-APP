@@ -276,8 +276,8 @@ export function AccountRow({ onOpen }) {
         <Avatar name={signedIn ? name || acct.email : name || '?'} size={32} id={acct?.id} />
       )}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-semibold">{signedIn ? name || acct.email : 'Sign in'}</span>
-        <span className="block truncate text-[11.5px] text-label-2">
+        <span className="block min-w-0 [overflow-wrap:anywhere] text-[15px] font-semibold">{signedIn ? name || acct.email : 'Sign in'}</span>
+        <span className="block min-w-0 [overflow-wrap:anywhere] text-[11.5px] text-label-2">
           {signedIn ? acct.email : 'Google or email · keep picks on every device'}
         </span>
       </span>

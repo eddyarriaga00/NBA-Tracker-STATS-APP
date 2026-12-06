@@ -94,12 +94,12 @@ export default function TopPlayers({ lg, games, label }) {
                 </Link>
                 <Link to={`/${lg}/game/${p.gameId}?tab=${p.side}`} className="flex min-w-0 flex-1 items-center gap-2 py-2.5 pl-3 pr-2.5 active:bg-fill md:pr-3">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-semibold">{p.name}</span>
+                    <span className="block min-w-0 [overflow-wrap:anywhere] text-[15px] font-semibold">{p.name}</span>
                     <span className="num block text-[12.5px] leading-snug text-label [overflow-wrap:anywhere]">{p.line}</span>
                     <span className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-label-2">
                       <TeamLogo abbr={p.teamAbbr} size={14} league={lg} />
                       {p.live && <span className="flex shrink-0 items-center gap-1 font-semibold text-live"><span className="live-dot h-[5px] w-[5px] rounded-full bg-live" />Live</span>}
-                      <span className="num truncate">{p.result}</span>
+                      <span className="num min-w-0 [overflow-wrap:anywhere]">{p.result}</span>
                     </span>
                   </span>
                   <span className="shrink-0 text-right">
