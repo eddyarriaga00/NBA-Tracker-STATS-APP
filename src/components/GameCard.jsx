@@ -232,7 +232,7 @@ export default function GameCard({ g, index = 0, comments = 0, favorite = false 
       style={{ animationDelay: `${Math.min(index, 10) * 30}ms`, viewTransitionName: morph ? MORPH_NAME : undefined }}
     >
       <Card className={`overflow-hidden transition hover:shadow-[0_6px_24px_rgba(0,0,0,0.08)] dark:hover:bg-card-2 ${favorite ? 'ring-1 ring-[#ffcc00]/60' : ''}`}>
-        <div className="flex items-center justify-between gap-3 px-3.5 pt-2.5 text-[12px] md:px-4 md:pt-3 md:text-[13px]">
+        <div className="flex items-start justify-between gap-3 px-3.5 pt-2.5 text-[12px] md:px-4 md:pt-3 md:text-[13px]">
           {live ? (
             <span className="flex min-w-0 items-center gap-2 [&>*:first-child]:shrink-0 [&>*:first-child]:whitespace-nowrap">
               <LiveBadge label={status.label} />
@@ -248,10 +248,10 @@ export default function GameCard({ g, index = 0, comments = 0, favorite = false 
               {status.state === 'pre' && <Countdown g={g} />}
             </span>
           )}
-          <span className="flex min-w-0 items-center gap-2 text-label-2">
+          <span className="flex min-w-0 items-center justify-end gap-2 text-label-2">
             <HeatBadge g={g} />
             {favorite && <Icon.Star filled className="h-3.5 w-3.5 shrink-0 text-[#ffcc00]" />}
-            <span className="min-w-0 [overflow-wrap:anywhere]">{shortBroadcast(g.broadcast)}</span>
+            <span className="min-w-0 break-words text-right leading-[15px]">{shortBroadcast(g.broadcast)}</span>
             {comments > 0 && (
               <span className="flex shrink-0 items-center gap-1 rounded-full bg-fill px-2 py-0.5 text-[11px] font-semibold text-label-2">
                 <Icon.Chat className="h-3 w-3" />
@@ -326,7 +326,7 @@ export function GameTile({ g, comments = 0, favorite = false }) {
       to={`/${g.league}/game/${g.id}`}
       onClick={() => { seedGame(g); setMorph(g.id); }}
       style={{ viewTransitionName: morph ? MORPH_NAME : undefined }}
-      className={`relative block border-b border-r border-sep bg-card px-2.5 py-2.5 transition active:bg-fill md:px-3 ${
+      className={`relative flex flex-col border-b border-r border-sep bg-card px-2.5 py-2.5 transition active:bg-fill md:px-3 ${
         live ? 'shadow-[inset_0_0_0_1.5px_var(--live)]' : favorite ? 'shadow-[inset_0_0_0_1.5px_rgba(255,204,0,0.6)]' : ''
       }`}
     >
@@ -340,7 +340,7 @@ export function GameTile({ g, comments = 0, favorite = false }) {
         <TileRow {...row(home)} />
       </div>
       {(g.broadcast || comments > 0 || favorite || hide || down || status.state === 'pre') && (
-        <div className="mt-1.5 flex flex-wrap items-start gap-x-1.5 gap-y-0.5 text-[11px] leading-[13px] text-label-2">
+        <div className="mt-auto flex flex-wrap items-center gap-x-1.5 gap-y-[3px] pt-2 text-[11px] leading-[13px] text-label-2">
           {hide ? (
             <button
               onClick={(e) => { e.preventDefault(); e.stopPropagation(); spoilers.reveal(g); }}
@@ -354,14 +354,18 @@ export function GameTile({ g, comments = 0, favorite = false }) {
             <Countdown g={g} plain />
           ) : null}
 
-          <span className="min-w-0 flex-1 break-words">{shortBroadcast(g.broadcast)}</span>
-          {favorite && <Icon.Star filled className="h-3 w-3 shrink-0 text-[#ffcc00]" />}
-          {comments > 0 && (
-            <span className="num flex shrink-0 items-center gap-[3px] font-semibold">
-              <Icon.Chat className="h-3 w-3" />
-              {comments}
+          {(favorite || comments > 0) && (
+            <span className="ml-auto flex shrink-0 items-center gap-1.5">
+              {favorite && <Icon.Star filled className="h-3 w-3 text-[#ffcc00]" />}
+              {comments > 0 && (
+                <span className="num flex items-center gap-[3px] font-semibold">
+                  <Icon.Chat className="h-3 w-3" />
+                  {comments}
+                </span>
+              )}
             </span>
           )}
+          {g.broadcast && <span className="w-full break-words text-[10.5px] leading-[13px] text-label-3">{shortBroadcast(g.broadcast)}</span>}
         </div>
       )}
     </Link>
