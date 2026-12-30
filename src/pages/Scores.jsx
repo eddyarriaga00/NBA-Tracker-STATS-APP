@@ -6,6 +6,7 @@ import GameCard, { GameTile } from '../components/GameCard';
 import { useSetting } from '../lib/settings';
 import MyTeamsToday from '../components/MyTeamsToday';
 import OnThisDay from '../components/OnThisDay';
+import GameWinners from '../components/GameWinners';
 import TopPlayers from '../components/TopPlayers';
 import LatestMoves from '../components/Moves';
 import { CardExtras, useNextGames, useStreaks } from '../lib/cardExtras';
@@ -213,6 +214,7 @@ function NbaScores() {
         <CardExtras.Provider value={extras}>
           <GameGrid games={games} loading={loading} error={error} reload={reload} emptyTitle="No Games" emptySub="There are no NBA games on this day." />
         </CardExtras.Provider>
+        <GameWinners lg="nba" games={games} />
         <TopPlayers lg="nba" games={games} label={isToday ? 'Today' : date.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })} />
         {isToday && <LatestMoves lg="nba" />}
         {isToday && <OnThisDay lg="nba" />}
@@ -338,6 +340,7 @@ function NflScores() {
             <CardExtras.Provider value={extras}>
               <GameGrid games={data.games} byDay />
             </CardExtras.Provider>
+            <GameWinners lg="nfl" games={data.games} />
             <TopPlayers lg="nfl" games={data.games} label={current?.label.replace('Wk', 'Week') ?? ''} />
             {thisWeek && <LatestMoves lg="nfl" />}
             {thisWeek && <OnThisDay lg="nfl" />}

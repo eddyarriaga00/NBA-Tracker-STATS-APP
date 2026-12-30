@@ -2156,14 +2156,82 @@ const rated = new Map(); // `${lg}:${gameId}` -> that game's players (finished g
  * The best players of one finished or live game (a normalized scoreboard game), best
  * first. Remembered for the session, so each box score is only read once.
  */
-export async function getGameTop(lg, g, limit = 10) {
+export function getGameTop(lg, g, limit = 10) {
+  // Top Players and Game Winners read the same games at once: share one download.
+  const key = `${lg}:${g.id}:${g.status?.state}`;
+  if (!reading.has(key)) reading.set(key, readGame(lg, g, limit).finally(() => reading.delete(key)));
+  return reading.get(key);
+}
+
+const reading = new Map(); // games being read right now
+const winners = new Map(); // `${lg}:${gameId}` -> a finished game's winning score, or null
+
+/** Seconds left in the period from a play's clock ("25.5", "1:16"). */
+const clockSecs = (c) => String(c ?? '').split(':').reduce((t, x) => t * 60 + (parseFloat(x) || 0), 0);
+
+/**
+ * The score that put the winner ahead for good, if it came late enough to be a game
+ * winner: the last 30 seconds in the NBA, the last 2 minutes or overtime in the NFL.
+ */
+function gameWinner(lg, s, g) {
+  const won = g.home.winner ? 'home' : g.away.winner ? 'away' : null;
+  if (!won) return null;
+  const plays = lg === 'nba' ? (s.plays ?? []).filter((p) => p.scoringPlay) : s.scoringPlays ?? [];
+  const lead = (p) => (won === 'home' ? 1 : -1) * (p.homeScore - p.awayScore);
+  let i = plays.length - 1;
+  if (i < 0 || !(lead(plays[i]) > 0)) return null;
+  while (i > 0 && lead(plays[i - 1]) > 0) i--;
+  const p = plays[i];
+  const period = p.period?.number ?? 0;
+  const clock = p.clock?.displayValue ?? '';
+  const secs = clockSecs(clock);
+  const ot = period - 4;
+  if (ot < 0 || !(secs <= (lg === 'nba' ? 30 : 120) || (lg === 'nfl' && ot > 0))) return null;
+  // A lead taken in a period that wasn't the last one didn't decide the game.
+  if (plays.at(-1).period?.number > period) return null;
+
+  const mine = g[won];
+  const opp = won === 'home' ? g.away : g.home;
+  const text = String(p.text ?? '').trim();
+  const named = lg === 'nfl' ? text.match(/^(.+?)\s+\d+\s+Y(?:ar)?ds?\b/i)?.[1] : text.match(/^(.+?)\s+makes\b/i)?.[1];
+  const id = p.participants?.[0]?.athlete?.id;
+  const box = (s.boxscore?.players ?? [])
+    .filter((t) => String(t.team?.id) === String(mine.id))
+    .flatMap((t) => (t.statistics ?? []).flatMap((c) => c.athletes ?? []))
+    .map((a) => a.athlete);
+  const who = box.find((a) => a && (id ? String(a.id) === String(id) : named && plainName(a.displayName) === plainName(named)));
+  const what = (named ? text.slice(named.length) : text).trim().replace(/^makes\s+/i, '');
+  return {
+    gameId: g.id,
+    playerId: who?.id ?? null,
+    name: who?.displayName ?? named ?? mine.name ?? mine.abbr,
+    headshot: who ? headshotOf(who) || `https://a.espncdn.com/i/headshots/${lg}/players/full/${who.id}.png` : null,
+    what: what.charAt(0).toUpperCase() + what.slice(1),
+    when: `${clock.includes(':') ? clock : `${clock}s`} left in ${ot > 0 ? `${ot > 1 ? ot : ''}OT` : 'the 4th'}`,
+    teamAbbr: mine.abbr,
+    result: `W ${mine.score}-${opp.score} ${won === 'home' ? 'vs' : '@'} ${opp.abbr}`,
+    secs,
+  };
+}
+
+/** A finished game's winning score (see gameWinner), or null if it wasn't decided late. */
+export async function getGameWinner(lg, g) {
+  // A one-sided game can't have been decided at the end, so it isn't worth reading.
+  if (Math.abs(g.home.score - g.away.score) > (lg === 'nba' ? 10 : 16)) return null;
+  const key = `${lg}:${g.id}`;
+  if (!winners.has(key)) await getGameTop(lg, g);
+  return winners.get(key) ?? null;
+}
+
+async function readGame(lg, g, limit) {
   const key = `${lg}:${g.id}`;
   const live = g.status?.state === 'in';
   // A live game's numbers keep moving, so its list is only reused for a minute.
   const had = rated.get(key);
-  if (had && (!had.until || had.until > Date.now())) return had.list;
+  if (had && (!had.until || (live && had.until > Date.now()))) return had.list;
   const url = `${site(lg)}/summary?event=${g.id}`;
   const s = await get(url, { ttl: 60_000, fresh: live });
+  if (g.status?.state === 'post') winners.set(key, gameWinner(lg, s, g));
   const list = (lg === 'nba' ? nbaRatings(s) : nflRatings(s))
     .sort((a, b) => b.rating - a.rating)
     .slice(0, limit)
